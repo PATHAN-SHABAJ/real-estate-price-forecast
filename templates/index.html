@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Property Appreciation Predictor</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body { 
+            font-family: 'Poppins', sans-serif; 
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #333; line-height: 1.6; min-height: 100vh;
+        }
+        
+        /* Simple Clean Navbar */
+        .navbar { 
+            position: sticky; top: 0; background: rgba(255,255,255,0.95); 
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1); padding: 15px 0; z-index: 100;
+        }
+        .nav-container { 
+            max-width: 1200px; margin: 0 auto; padding: 0 20px; 
+            display: flex; justify-content: space-between; align-items: center; 
+        }
+        .nav-title { 
+            font-size: 1.4rem; color: #2c3e50; font-weight: 600; 
+            display: flex; align-items: center; gap: 10px;
+        }
+        .nav-links { display: flex; gap: 20px; list-style: none; }
+        .nav-links a { 
+            color: #34495e; text-decoration: none; padding: 10px 15px; 
+            border-radius: 8px; font-weight: 500; transition: 0.3s; 
+        }
+        .nav-links a.active, .nav-links a:hover { 
+            background: #3498db; color: white; 
+        }
+        
+        /* Main Content */
+        .main-content { padding: 60px 0; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+        
+        /* Hero Header */
+        .hero-header { 
+            text-align: center; margin-bottom: 50px; 
+            background: rgba(255,255,255,0.8); padding: 40px; 
+            border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        .main-title { 
+            font-size: 2.5rem; color: #2c3e50; margin-bottom: 15px; 
+            font-weight: 700;
+        }
+        .hero-subtitle { 
+            font-size: 1.2rem; color: #7f8c8d; max-width: 600px; 
+            margin: 0 auto;
+        }
+        
+        /* Clean Form */
+        .predict-form { 
+            background: rgba(255,255,255,0.9); padding: 40px; 
+            border-radius: 20px; box-shadow: 0 15px 40px rgba(0,0,0,0.1);
+        }
+        .form-grid { 
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); 
+            gap: 25px; margin-bottom: 30px;
+        }
+        .field-group { 
+            position: relative;
+        }
+        .field-group label { 
+            display: block; font-weight: 600; color: #2c3e50; 
+            margin-bottom: 8px; font-size: 0.95rem;
+        }
+        .field-group input { 
+            width: 100%; padding: 15px; border: 2px solid #e1e8ed; 
+            border-radius: 12px; font-size: 1rem; transition: 0.3s;
+            background: white;
+        }
+        .field-group input:focus { 
+            outline: none; border-color: #3498db; 
+            box-shadow: 0 0 0 3px rgba(52,152,219,0.1);
+        }
+        .field-group.full-width { grid-column: 1 / -1; }
+        
+        /* Simple Buttons */
+        .predict-btn, .calc-btn { 
+            background: linear-gradient(135deg, #3498db, #2980b9); 
+            color: white; border: none; padding: 18px 40px; 
+            border-radius: 12px; font-size: 1.1rem; font-weight: 600; 
+            cursor: pointer; transition: 0.3s; width: 100%; 
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+        }
+        .predict-btn:hover, .calc-btn:hover { 
+            transform: translateY(-2px); box-shadow: 0 10px 25px rgba(52,152,219,0.3);
+        }
+        
+        /* Results */
+        .result-section { 
+            margin-top: 40px; background: rgba(255,255,255,0.9); 
+            padding: 40px; border-radius: 20px; box-shadow: 0 15px 40px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        .result-card { margin-bottom: 30px; }
+        .result-title { 
+            font-size: 1.8rem; color: #2c3e50; margin: 20px 0; 
+            font-weight: 600;
+        }
+        .prediction-value { 
+            font-size: 3.5rem; color: #27ae60; font-weight: 700; 
+            margin: 20px 0; text-shadow: 0 2px 10px rgba(39,174,96,0.3);
+        }
+        .result-subtitle { 
+            color: #7f8c8d; font-size: 1.1rem; 
+        }
+        
+        /* Footer */
+        .footer { 
+            background: rgba(255,255,255,0.8); padding: 30px 0; 
+            text-align: center; margin-top: 60px; 
+            border-top: 1px solid #e1e8ed;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .main-title { font-size: 2rem; }
+            .form-grid { grid-template-columns: 1fr; }
+            .nav-links { 
+                position: fixed; top: 70px; left: -100%; width: 100%; 
+                height: calc(100vh - 70px); background: white; flex-direction: column; 
+                padding: 40px 0; transition: 0.3s;
+            }
+            .nav-links.active { left: 0; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-title">
+                <i class="fas fa-chart-line"></i>
+                Property Predictor
+            </div>
+            <ul class="nav-links">
+                <li><a href="/" class="active"><i class="fas fa-home"></i> Home</a></li>
+            </ul>
+            <div class="nav-toggle">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="container">
+            <header class="hero-header">
+                <h1 class="main-title">
+                    <i class="fas fa-rocket"></i>
+                    Property Appreciation Predictor
+                </h1>
+                <p class="hero-subtitle">Enter property details for accurate future value forecasts powered by ML</p>
+            </header>
+
+            <form method="post" class="predict-form" id="predictForm">
+                <div class="form-grid">
+                    <div class="field-group">
+                        <label for="house_age">
+                            <i class="fas fa-building"></i>
+                            House Age (years)
+                        </label>
+                        <input type="number" id="house_age" name="house_age" required min="0" max="100" placeholder="0-100">
+                    </div>
+
+                    <div class="field-group">
+                        <label for="distance_to_mrt">
+                            <i class="fas fa-subway"></i>
+                            Distance to MRT (m)
+                        </label>
+                        <input type="number" id="distance_to_mrt" name="distance_to_mrt" required min="0" step="0.01" placeholder="0-5000">
+                    </div>
+
+                    <div class="field-group">
+                        <label for="convenience_stores">
+                            <i class="fas fa-store"></i>
+                            Convenience Stores
+                        </label>
+                        <input type="number" id="convenience_stores" name="convenience_stores" required min="0" max="20" placeholder="0-20">
+                    </div>
+
+                    <div class="field-group">
+                        <label for="pollution_index">
+                            <i class="fas fa-industry"></i>
+                            Pollution Index
+                        </label>
+                        <input type="number" id="pollution_index" name="pollution_index" step="0.01" required min="0" max="10" placeholder="0-10">
+                    </div>
+
+                    <div class="field-group">
+                        <label for="traffic_level">
+                            <i class="fas fa-car"></i>
+                            Traffic Level (0-2)
+                        </label>
+                        <input type="number" id="traffic_level" name="traffic_level" required min="0" max="2" placeholder="0=Low,1=Med,2=High">
+                    </div>
+
+                    <div class="field-group">
+                        <label for="infrastructure_index">
+                            <i class="fas fa-road"></i>
+                            Infrastructure Index
+                        </label>
+                        <input type="number" id="infrastructure_index" name="infrastructure_index" step="0.01" required min="0" max="10" placeholder="0-10">
+                    </div>
+
+                    <div class="field-group">
+                        <label for="rental_demand_index">
+                            <i class="fas fa-chart-line"></i>
+                            Rental Demand Index
+                        </label>
+                        <input type="number" id="rental_demand_index" name="rental_demand_index" step="0.01" required min="0" max="10" placeholder="0-10">
+                    </div>
+
+                    <div class="field-group">
+                        <label for="market_growth_rate">
+                            <i class="fas fa-percentage"></i>
+                            Market Growth Rate (%)
+                        </label>
+                        <input type="number" id="market_growth_rate" name="market_growth_rate" step="0.01" required min="0" placeholder="0-20">
+                    </div>
+
+                    <div class="field-group">
+                        <label for="future_development_score">
+                            <i class="fas fa-city"></i>
+                            Development Score
+                        </label>
+                        <input type="number" id="future_development_score" name="future_development_score" step="0.01" required min="0" max="10" placeholder="0-10">
+                    </div>
+
+                    <div class="field-group full-width">
+                        <label for="price_per_unit_area">
+                            <i class="fas fa-rupee-sign"></i>
+                            Price per Sqft (₹)
+                        </label>
+                        <input type="number" id="price_per_unit_area" name="price_per_unit_area" step="0.01" required min="0" placeholder="1000-10000">
+                    </div>
+                </div>
+
+                <button type="submit" class="predict-btn">
+                    <span class="btn-text">Predict Appreciation</span>
+                    <i class="fas fa-bolt"></i>
+                </button>
+            </form>
+
+            {% if prediction %}
+            <section class="result-section">
+                <div class="result-card">
+                    <div style="font-size: 4rem; color: #27ae60; margin-bottom: 20px;">
+                        <i class="fas fa-trophy"></i>
+                    </div>
+                    <h2 class="result-title">Predicted Growth</h2>
+                    <div class="prediction-value">{{ prediction | round(2) }}%</div>
+                    <p class="result-subtitle">Expected appreciation over next 5 years</p>
+                </div>
+
+                <form method="post" class="calc-form">
+                    <input type="hidden" name="prediction" value="{{ prediction }}">
+                    <div class="field-group full-width">
+                        <label for="current_value">
+                            <i class="fas fa-calculator"></i>
+                            Current Property Value (₹)
+                        </label>
+                        <input type="number" id="current_value" name="current_value" step="0.01" required min="0" placeholder="Enter current value">
+                    </div>
+                    <button type="submit" class="calc-btn">
+                        Calculate Future Value
+                        <i class="fas fa-arrow-right"></i>
+                    </button>
+                </form>
+            </section>
+            {% endif %}
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>© 2026 Property Predictor. Built for smart investments.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Simple form interactions
+        document.querySelectorAll('.field-group input').forEach(input => {
+            input.addEventListener('focus', () => {
+                input.closest('.field-group').classList.add('focused');
+            });
+            input.addEventListener('blur', () => {
+                if(!input.value) input.closest('.field-group').classList.remove('focused');
+            });
+        });
+
+        // Mobile navbar
+        const navToggle = document.querySelector('.nav-toggle');
+        const navLinks = document.querySelector('.nav-links');
+        if(navToggle && navLinks) {
+            navToggle.addEventListener('click', () => {
+                navLinks.classList.toggle('active');
+                navToggle.classList.toggle('active');
+            });
+        }
+
+        // Form submit loading
+        document.getElementById('predictForm').addEventListener('submit', () => {
+            const btn = document.querySelector('.predict-btn');
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Predicting...';
+            btn.disabled = true;
+        });
+    </script>
+</body>
+</html>
